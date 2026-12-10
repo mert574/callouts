@@ -13,7 +13,7 @@ The game's netcode already knows positions, rooms and walls. It moves players
 between channels and sends positions. We take neither from players, so a
 hacked client can't listen in from across the map.
 
-## Forward, don't mix
+## Forward packets without decoding
 
 The server forwards Opus packets and never decodes them. Mixing on the server
 needs a decode and a jitter buffer per speaker and an encode per listener. It
