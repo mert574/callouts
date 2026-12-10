@@ -1,0 +1,23 @@
+{
+  "name": "@callouts/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Protobuf schema and generated types for callouts",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "buf generate",
+    "lint": "buf lint"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.76.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0"
+  }
+}

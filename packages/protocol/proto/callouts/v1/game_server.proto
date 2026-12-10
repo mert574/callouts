@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package callouts.v1;
+
+import "callouts/v1/common.proto";
+
+// Messages between the game server and the voice server, over one WebSocket.
+// The game server proves who it is with a secret in the Authorization header
+// of the WebSocket upgrade.
+//
+// The game server decides who can hear whom. Players never send positions or
+// pick channels.
+
+message GameServerMessage {
+  oneof message {
+    Hello hello = 1;
+    UpsertChannel upsert_channel = 2;
+    RemoveChannel remove_channel = 3;
+    SetChannels set_channels = 4;
+    UpdatePositions update_positions = 5;
+    RemoveParticipant remove_participant = 6;
+  }
+}
+
+message VoiceServerMessage {
+  oneof message {
+    Welcome welcome = 1;
+    ParticipantJoined participant_joined = 2;
+    ParticipantLeft participant_left = 3;
+    SpeakingChanged speaking_changed = 4;
+    ServerError error = 5;
+  }
+}
+
+message Hello {
+  // How many voices each player can hear at once.
+  uint32 slot_count = 1;
+}
+
+message Welcome {}
+
+enum ChannelKind {
+  CHANNEL_KIND_UNSPECIFIED = 0;
+  // Players hear each other by distance, placed in 3D.
+  CHANNEL_KIND_SPATIAL = 1;
+  // Everyone hears everyone at full volume with no placement. Team radio.
+  CHANNEL_KIND_FLAT = 2;
+}
+
+message UpsertChannel {
+  string channel_id = 1;
+  ChannelKind kind = 2;
+  // Spatial only. A speaker closer than this gets a slot.
+  float enter_radius = 3;
+  // Spatial only. A speaker farther than this loses the slot. Larger than
+  // enter_radius so voices don't flap on the edge.
+  float leave_radius = 4;
+}
+
+message RemoveChannel {
+  string channel_id = 1;
+}
+
+// Replaces the full list of channels a player is in.
+message SetChannels {
+  string participant_id = 1;
+  repeated string channel_ids = 2;
+}
+
+message UpdatePositions {
+  repeated Position positions = 1;
+}
+
+message Position {
+  string participant_id = 1;
+  float x = 2;
+  float y = 3;
+  float z = 4;
+}
+
+message RemoveParticipant {
+  string participant_id = 1;
+}
+
+message ParticipantJoined {
+  string participant_id = 1;
+}
+
+message ParticipantLeft {
+  string participant_id = 1;
+}
+
+message SpeakingChanged {
+  string participant_id = 1;
+  bool speaking = 2;
+}

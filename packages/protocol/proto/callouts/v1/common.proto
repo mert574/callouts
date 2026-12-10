@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package callouts.v1;
+
+// Named so it doesn't shadow the global Error in generated code.
+message ServerError {
+  // Stable and machine readable, for example "invalid_token".
+  string code = 1;
+  // For people reading logs. Not shown to players.
+  string message = 2;
+}

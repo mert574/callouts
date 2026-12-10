@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package callouts.v1;
+
+import "callouts/v1/common.proto";
+
+// Messages between a player's client and the voice server. They go as binary
+// frames over one WebSocket. Audio does not use this socket, it goes over
+// WebRTC.
+
+message ClientMessage {
+  oneof message {
+    Join join = 1;
+    SessionDescription answer = 2;
+    IceCandidate ice_candidate = 3;
+    Ping ping = 4;
+  }
+}
+
+message ServerMessage {
+  oneof message {
+    Joined joined = 1;
+    SessionDescription offer = 2;
+    IceCandidate ice_candidate = 3;
+    SlotAssigned slot_assigned = 4;
+    SlotParams slot_params = 5;
+    Pong pong = 6;
+    ServerError error = 7;
+  }
+}
+
+// First message on a new socket. The game server made the token.
+message Join {
+  string token = 1;
+}
+
+message Joined {
+  string participant_id = 1;
+  // How many voices this client can hear at once. The game sets it.
+  uint32 slot_count = 2;
+}
+
+// The server sends the offer with one send track and slot_count receive
+// tracks. The client answers.
+message SessionDescription {
+  string sdp = 1;
+}
+
+message IceCandidate {
+  string candidate = 1;
+  string mid = 2;
+}
+
+// A slot now plays a different speaker, or nobody.
+message SlotAssigned {
+  uint32 slot = 1;
+  // Empty when the slot is free.
+  string participant_id = 2;
+  // The server writes this value as the CSRC of the speaker's packets. The
+  // client uses it to switch slot params on the exact packet where the
+  // speaker changes.
+  uint32 csrc = 3;
+}
+
+// Where and how loud to play each slot. Sent many times a second.
+message SlotParams {
+  repeated SlotParam params = 1;
+}
+
+message SlotParam {
+  uint32 slot = 1;
+  // Direction from the listener to the speaker in world space, rounded by the
+  // server. The client turns it by its own camera angle.
+  sint32 azimuth_deg = 2;
+  sint32 elevation_deg = 3;
+  // 0 to 100, from the channel's falloff, rounded by the server. 0 means
+  // the speaker is in range to connect but not yet audible.
+  uint32 volume = 4;
+}
+
+message Ping {
+  uint64 client_time_ms = 1;
+}
+
+message Pong {
+  uint64 client_time_ms = 1;
+}
